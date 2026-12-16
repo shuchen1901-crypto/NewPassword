@@ -1,0 +1,280 @@
+openapi: 3.1.0
+info:
+  title: Nanhu Community College Registration API
+  version: 0.1.0
+  description: Registration, course management, tenant operations, and notification API.
+servers:
+  - url: /
+paths:
+  /api/setup/status:
+    get:
+      summary: Read initial manager setup status
+      responses:
+        '200':
+          description: Setup status
+  /api/setup:
+    post:
+      summary: Create the first course manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Manager account created
+  /api/register:
+    post:
+      summary: Register a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Student account created
+  /api/login:
+    post:
+      summary: Start a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Session created
+  /api/logout:
+    post:
+      summary: End the current session
+      responses:
+        '200':
+          description: Session ended
+  /api/session:
+    get:
+      summary: Read the current session
+      responses:
+        '200':
+          description: Current account and permissions
+  /api/courses:
+    get:
+      summary: Search visible courses
+      responses:
+        '200':
+          description: Matching courses
+    post:
+      summary: Create a course as a manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Course created
+  /api/courses/{courseId}:
+    get:
+      summary: Read a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Course details
+    patch:
+      summary: Update a course as a manager
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Course updated
+  /api/enrollments:
+    post:
+      summary: Submit an enrollment request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Enrollment submitted
+  /api/notifications:
+    get:
+      summary: List the current account's notifications
+      responses:
+        '200':
+          description: Notifications
+  /api/notifications/{notificationId}:
+    patch:
+      summary: Mark a notification read or unread
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Notification updated
+    delete:
+      summary: Delete a notification
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification deleted
+  /api/admin/status:
+    get:
+      summary: Read tenant operational status
+      responses:
+        '200':
+          description: Status and resource snapshot
+  /api/admin/audit:
+    get:
+      summary: Read tenant audit entries
+      responses:
+        '200':
+          description: Audit entries
+  /api/admin/backup:
+    get:
+      summary: Download an encrypted tenant backup
+      responses:
+        '200':
+          description: Encrypted backup file
+  /api/admin/settings/cors:
+    get:
+      summary: Read allowed CORS origins
+      responses:
+        '200':
+          description: Allowed origins
+    put:
+      summary: Update additional CORS origins
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [origins]
+              properties:
+                origins:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Origins updated
+  /api/admin/settings/cors/rollback:
+    post:
+      summary: Restore the previous CORS allowlist
+      responses:
+        '200':
+          description: Previous origins restored
+  /api/admin/settings/backup:
+    get:
+      summary: Read the tenant backup download setting
+      responses:
+        '200':
+          description: Backup download setting
+    put:
+      summary: Enable or disable encrypted backup downloads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Backup setting updated
+  /api/admin/schedules:
+    get:
+      summary: List scheduled safe operations
+      responses:
+        '200':
+          description: Scheduled operations
+    post:
+      summary: Schedule an allowlisted safe operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task, runAt]
+              properties:
+                task:
+                  type: string
+                  enum: [health_snapshot, cleanup_expired_sessions]
+                runAt:
+                  type: string
+                  format: date-time
+      responses:
+        '201':
+          description: Operation scheduled
+  /api/admin/schedules/{scheduleId}:
+    delete:
+      summary: Cancel a scheduled operation
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Operation cancelled
+  /api/events:
+    get:
+      summary: Subscribe to tenant-scoped live operation events
+      responses:
+        '200':
+          description: Server-sent event stream
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: nanhu_session

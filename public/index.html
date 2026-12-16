@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="南湖社大課程查詢與報名系統">
+  <title>南湖社大｜課程報名</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/enrollment-retry.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">跳至主要內容</a>
+  <header class="topbar">
+    <div class="brand" aria-label="南湖社大">
+      <span class="brand-mark" aria-hidden="true">南</span>
+      <div>
+        <p class="brand-name" data-i18n="appName">南湖社大</p>
+        <p class="brand-subtitle" data-i18n="appSubtitle">課程探索與學習報名</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-button" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" data-i18n-aria="collapseNavigation" aria-label="收合導覽">☰</button>
+      <button class="text-button" id="locale-toggle" type="button" aria-label="Switch language">EN</button>
+      <button class="icon-button" id="theme-toggle" type="button" data-i18n-aria="toggleTheme" aria-label="切換主題">◐</button>
+      <button class="icon-button" id="font-smaller" type="button" data-i18n-aria="smallerText" aria-label="縮小文字">A−</button>
+      <button class="icon-button" id="font-larger" type="button" data-i18n-aria="largerText" aria-label="放大文字">A+</button>
+      <div class="account-summary" id="account-summary" hidden>
+        <span class="avatar" id="account-avatar" aria-hidden="true">學</span>
+        <span id="account-label"></span>
+        <button class="text-button" id="logout-button" type="button" data-i18n="signOut">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout" id="app-layout">
+    <aside class="sidebar" id="sidebar" aria-label="主要導覽">
+      <p class="sidebar-label" data-i18n="workspace">工作區</p>
+      <nav class="side-nav" aria-label="系統功能">
+        <button class="nav-item is-active" type="button" data-view="courses-view">
+          <span aria-hidden="true">⌕</span><span data-i18n="courses">課程查詢</span>
+        </button>
+        <button class="nav-item" id="manage-nav" type="button" data-view="manage-view" hidden>
+          <span aria-hidden="true">✎</span><span data-i18n="courseManagement">課程管理</span>
+        </button>
+        <button class="nav-item" type="button" data-view="notifications-view">
+          <span aria-hidden="true">♧</span><span data-i18n="notifications">通知</span>
+          <span class="nav-count" id="unread-count" hidden>0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="settings-view">
+          <span aria-hidden="true">⚙</span><span data-i18n="preferences">偏好設定</span>
+        </button>
+        <button class="nav-item" id="platform-nav" type="button" data-view="platform-view" hidden>
+          <span aria-hidden="true">▦</span><span data-i18n="systemStatus">系統狀態</span>
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span data-i18n="serviceAvailable">服務運作中</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content" tabindex="-1">
+      <div class="status-message" id="status-message" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <section class="auth-shell" id="login-panel" aria-labelledby="auth-title">
+        <div class="auth-intro">
+          <p class="eyebrow" data-i18n="welcomeEyebrow">南湖社大・一起開始</p>
+          <h1 id="auth-title" data-i18n="welcomeTitle">找到一堂，剛好適合你的課</h1>
+          <p class="intro-copy" data-i18n="welcomeCopy">登入後探索本期課程，選一個想學的新方向。</p>
+          <div class="intro-art" aria-hidden="true">
+            <span class="art-orbit orbit-one"></span>
+            <span class="art-orbit orbit-two"></span>
+            <span class="art-sun"></span>
+            <span class="art-leaf leaf-one"></span>
+            <span class="art-leaf leaf-two"></span>
+          </div>
+          <p class="intro-caption" data-i18n="learningCaption">讓學習，成為日常裡的一道風景。</p>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="帳號選項">
+            <button class="auth-tab is-active" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form" data-i18n="signIn">登入</button>
+            <button class="auth-tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-form" data-i18n="createAccount">建立帳號</button>
+          </div>
+
+          <form id="login-form" class="stack-form" novalidate>
+            <h2 data-i18n="signInTitle">歡迎回來</h2>
+            <p class="muted" data-i18n="signInHelp">請使用註冊時的電子郵件登入。</p>
+            <label for="login-email" data-i18n="email">電子郵件</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+            <label for="login-password" data-i18n="password">密碼</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button class="primary-button" type="submit" data-i18n="signIn">登入</button>
+          </form>
+
+          <form id="register-form" class="stack-form" hidden novalidate>
+            <h2 data-i18n="createStudentAccount">建立學員帳號</h2>
+            <p class="muted" data-i18n="registerHelp">建立帳號後即可登入並查詢課程。</p>
+            <label for="register-name" data-i18n="fullName">姓名</label>
+            <input id="register-name" name="name" autocomplete="name" maxlength="80" required>
+            <label for="register-email" data-i18n="email">電子郵件</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="register-password" data-i18n="password">密碼</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="14" maxlength="128" required>
+            <p class="field-hint" data-i18n="passwordHint">請使用至少 14 個字元。</p>
+            <button class="primary-button" type="submit" data-i18n="createAccount">建立帳號</button>
+          </form>
+
+          <form id="setup-form" class="stack-form" hidden novalidate>
+            <h2 data-i18n="firstManagerSetup">首次建立業管帳號</h2>
+            <p class="muted" data-i18n="setupHelp">僅在系統尚未設定業管帳號時使用初始化密鑰。</p>
+            <label for="setup-secret" data-i18n="setupSecret">初始化密鑰</label>
+            <input id="setup-secret" name="setupSecret" type="password" autocomplete="off" required>
+            <label for="setup-name" data-i18n="fullName">姓名</label>
+            <input id="setup-name" name="name" autocomplete="name" maxlength="80" required>
+            <label for="setup-email" data-i18n="email">電子郵件</label>
+            <input id="setup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="setup-password" data-i18n="password">密碼</label>
+            <input id="setup-password" name="password" type="password" autocomplete="new-password" minlength="14" maxlength="128" required>
+            <button class="primary-button" type="submit" data-i18n="createFirstManager">建立第一位業管</button>
+          </form>
+          <button class="subtle-button" id="setup-toggle" type="button" hidden data-i18n="managerSetup">業管首次設定</button>
+        </div>
+      </section>
+
+      <section class="application-shell" id="application-panel" hidden>
+        <section class="view-panel" id="courses-view" aria-labelledby="courses-heading">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" data-i18n="discover">探索課程</p>
+              <h1 id="courses-heading" data-i18n="courses">課程查詢</h1>
+              <p class="muted" data-i18n="courseIntro">搜尋感興趣的課程，查看內容並送出報名。</p>
+            </div>
+          </div>
+          <form class="search-bar" id="course-search-form" role="search">
+            <label class="visually-hidden" for="course-query" data-i18n="searchCourses">搜尋課程</label>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="course-query" name="q" type="search" maxlength="100" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋課程名稱或說明">
+            <button class="primary-button" type="submit" data-i18n="search">搜尋</button>
+          </form>
+          <div class="content-grid">
+            <div>
+              <div class="section-heading">
+                <h2 data-i18n="availableCourses">可查詢課程</h2>
+                <span class="result-count" id="course-result-count"></span>
+              </div>
+              <div class="course-list" id="course-list" aria-live="polite"></div>
+            </div>
+            <aside class="detail-card" id="course-detail" aria-labelledby="course-detail-title" hidden>
+              <p class="eyebrow" data-i18n="courseDetails">課程資訊</p>
+              <h2 id="course-detail-title" tabindex="-1"></h2>
+              <p id="course-detail-description" class="detail-copy"></p>
+              <p id="course-detail-status" class="status-pill" hidden></p>
+              <button class="primary-button" id="enroll-button" type="button" data-i18n="submitEnrollment">送出報名</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel" id="manage-view" aria-labelledby="manage-heading" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" data-i18n="managerWorkspace">業管工作區</p>
+              <h1 id="manage-heading" data-i18n="courseManagement">課程管理</h1>
+              <p class="muted" data-i18n="manageIntro">建立課程、更新說明，並在準備好時發布。</p>
+            </div>
+            <button class="secondary-button" id="new-course-button" type="button" data-i18n="newCourse">新增課程</button>
+          </div>
+          <div class="management-grid">
+            <form class="panel-card stack-form" id="course-form" novalidate>
+              <h2 id="course-form-heading" data-i18n="newCourse">新增課程</h2>
+              <input id="course-id" type="hidden">
+              <label for="course-title" data-i18n="courseName">課程名稱</label>
+              <input id="course-title" name="title" maxlength="120" required>
+              <label for="course-description-input" data-i18n="courseDescription">課程說明</label>
+              <textarea id="course-description-input" name="description" rows="5" maxlength="2000"></textarea>
+              <label for="course-status" data-i18n="publication">發布狀態</label>
+              <select id="course-status" name="status">
+                <option value="draft" data-i18n="draft">草稿</option>
+                <option value="published" data-i18n="published">已發布</option>
+              </select>
+              <div class="form-actions">
+                <button class="primary-button" type="submit" data-i18n="saveCourse">儲存課程</button>
+                <button class="secondary-button" id="cancel-edit-button" type="button" data-i18n="clearForm">清除</button>
+              </div>
+            </form>
+            <section class="panel-card" aria-labelledby="managed-courses-heading">
+              <div class="section-heading">
+                <h2 id="managed-courses-heading" data-i18n="allCourses">全部課程</h2>
+                <span class="result-count" id="managed-course-count"></span>
+              </div>
+              <div class="managed-course-list" id="managed-course-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" id="notifications-view" aria-labelledby="notifications-heading" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" data-i18n="updates">最新消息</p>
+              <h1 id="notifications-heading" data-i18n="notifications">通知</h1>
+            </div>
+          </div>
+          <div class="panel-card" id="notification-list" aria-live="polite"></div>
+        </section>
+
+        <section class="view-panel" id="settings-view" aria-labelledby="settings-heading" hidden>
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" data-i18n="personalize">個人化</p>
+              <h1 id="settings-heading" data-i18n="preferences">偏好設定</h1>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <section class="panel-card setting-card">
+              <div><h2 data-i18n="appearance">外觀</h2><p class="muted" data-i18n="appearanceHelp">調整閱讀時的顯示方式。</p></div>
+              <button class="secondary-button" id="settings-theme-toggle" type="button" data-i18n="toggleTheme">切換主題</button>
+            </section>
+            <section class="panel-card setting-card">
+              <div><h2 data-i18n="backToTop">回到最上方</h2><p class="muted" data-i18n="backToTopHelp">控制右下角的浮動按鈕。</p></div>
+              <label class="switch-label"><span data-i18n="showBackToTop">顯示按鈕</span><input id="back-to-top-setting" type="checkbox" checked></label>
+            </section>
+            <section class="panel-card setting-card">
+              <div><h2 data-i18n="textSize">文字大小</h2><p class="muted" data-i18n="textSizeHelp">使用頁首的 A−／A+ 調整文字。</p></div>
+              <div class="setting-inline"><button class="secondary-button" id="settings-font-smaller" type="button" aria-label="縮小文字">A−</button><button class="secondary-button" id="settings-font-larger" type="button" aria-label="放大文字">A+</button></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" id="platform-view" aria-labelledby="platform-heading" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="managerWorkspace">業管工作區</p><h1 id="platform-heading" data-i18n="systemStatus">系統狀態</h1></div></div>
+          <div class="platform-grid">
+            <section class="panel-card">
+              <h2 data-i18n="platformHealth">系統健康狀態</h2>
+              <dl class="status-grid">
+                <div><dt data-i18n="platformVersion">版本</dt><dd id="platform-version">—</dd></div>
+                <div><dt data-i18n="platformUptime">運作時間</dt><dd id="platform-uptime">—</dd></div>
+                <div><dt data-i18n="platformMemory">已使用記憶體</dt><dd id="platform-memory">—</dd></div>
+                <div><dt data-i18n="platformRecords">租戶資料筆數</dt><dd id="platform-records">—</dd></div>
+              </dl>
+              <p id="platform-live-state" class="status-label" aria-live="polite" data-i18n="platformConnecting">正在連線即時狀態…</p>
+              <button class="secondary-button" id="refresh-platform" type="button" data-i18n="refreshStatus">重新整理狀態</button>
+            </section>
+            <section class="panel-card">
+              <h2 data-i18n="operations">系統作業</h2>
+              <p data-i18n="operationsHelp">檢視操作紀錄並下載此租戶的加密備份。</p>
+              <div class="form-actions">
+                <button class="secondary-button" id="load-audit" type="button" data-i18n="loadAudit">載入稽核紀錄</button>
+                <button class="secondary-button" id="download-backup" type="button" data-i18n="downloadBackup">下載加密備份</button>
+                <a class="secondary-button button-link" href="/api-console.html" target="_blank" rel="noopener" data-i18n="openApiConsole">開啟 API 主控台</a>
+              </div>
+              <div id="audit-list" class="audit-list" aria-live="polite"></div>
+              <div class="platform-settings">
+                <h3 data-i18n="platformSettings">安全設定</h3>
+                <label class="switch-label"><span data-i18n="backupEnabled">允許下載租戶加密備份</span><input id="backup-enabled" type="checkbox"></label>
+                <button class="secondary-button" id="save-backup-setting" type="button" data-i18n="saveSettings">儲存設定</button>
+                <label for="cors-origins" data-i18n="corsOrigins">額外 CORS 網域（每行一個）</label>
+                <textarea id="cors-origins" rows="4" spellcheck="false"></textarea>
+                <div class="form-actions">
+                  <button class="secondary-button" id="save-cors" type="button" data-i18n="saveCors">儲存 CORS 網域</button>
+                  <button class="secondary-button" id="restore-cors" type="button" data-i18n="restoreCors">還原前一版</button>
+                </div>
+              </div>
+              <div class="platform-schedules">
+                <h3 data-i18n="scheduledOperations">排程作業</h3>
+                <form id="schedule-form" class="stack-form">
+                  <label for="schedule-task" data-i18n="scheduleTask">作業</label>
+                  <select id="schedule-task"><option value="health_snapshot" data-i18n="healthSnapshot">健康狀態快照</option><option value="cleanup_expired_sessions" data-i18n="cleanupSessions">清理過期工作階段</option></select>
+                  <label for="schedule-run-at" data-i18n="scheduleTime">執行時間</label>
+                  <input id="schedule-run-at" type="datetime-local" required>
+                  <button class="secondary-button" type="submit" data-i18n="createSchedule">建立排程</button>
+                </form>
+                <div id="schedule-list" class="audit-list" aria-live="polite"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="key-dialog" id="data-key-dialog" role="dialog" aria-modal="true" aria-labelledby="key-dialog-title" hidden>
+        <div class="key-card">
+          <p class="eyebrow" data-i18n="saveYourKey">請先保存金鑰</p>
+          <h2 id="key-dialog-title" data-i18n="dataKeyTitle">個人資料金鑰只會顯示一次</h2>
+          <p class="muted" data-i18n="dataKeyHelp">請將金鑰保存於安全位置。關閉此視窗後，系統不會再次顯示。</p>
+          <code class="data-key-value" id="data-key-value" tabindex="0"></code>
+          <button class="secondary-button" id="copy-data-key" type="button" data-i18n="copyKey">複製金鑰</button>
+          <label class="check-label"><input id="key-saved-check" type="checkbox"><span data-i18n="keySavedConfirm">我已妥善保存這把金鑰</span></label>
+          <button class="primary-button" id="close-key-dialog" type="button" disabled data-i18n="continue">繼續</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="回到最上方" title="回到最上方">↑</button>
+  <footer class="app-footer">
+    <span data-i18n="footerText">南湖社大・終身學習</span>
+    <span><span data-i18n="version">版本</span> <strong id="version-label">0.1.0</strong></span>
+  </footer>
+</body>
+</html>
