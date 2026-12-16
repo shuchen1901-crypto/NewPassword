@@ -51,7 +51,7 @@ async function createSystem({ config, dependencies = {} }) {
   const platform = dependencies.platform || createPlatformService({
     config, store, eventBus, permissionCatalog, auditService: audit, notifications, scheduler, sessions,
   });
-  const apiHandler = createApiHandler({ config, accounts, sessions, permissionCatalog, courses, enrollments, platform });
+  const apiHandler = createApiHandler({ config, accounts, sessions, permissionCatalog, courses, enrollments, platform, logger });
   const server = createApplication({
     config,
     services: {

@@ -7,7 +7,7 @@ NewPassword 專案中的南湖社大課程查詢與報名初版。新學員可�
 - Node.js 24.x
 - 不使用第三方執行期套件。
 - 狀態存於 AES-256-GCM 加密檔案；本版本不使用資料庫，也沒有資料庫遷移。
-- 目前單程序、本機綁定服務。正式對外部署、TLS 反向代理、容量與維運設定尚待確認。
+- 目前單程序、本機綁定服務。正式對外部署、TLS 反向代理、容量與維運設定尚待確認。若部署於可信反向代理後，須將精確 proxy IP 加到 TRUSTED_PROXY_ADDRESSES；空白預設會忽略 X-Forwarded-For。邊界代理必須移除用戶端自帶的轉送值，或以實際連線資訊覆寫／正確延伸轉送鏈。
 
 ## 本機啟動（PowerShell）
 
@@ -47,5 +47,7 @@ npm test
 - [OpenAPI 3.1](openapi.yaml) · 執行後可使用 `/api-console.html`
 
 ## 實作限制
+
+報名重試 key 只保留在目前頁面的記憶體中；重新載入後會產生新 key。伺服器仍會拒絕同一學員對同一課程建立第二筆報名，但若上次送出已保存而回應遺失，重載後再次送出可能顯示重複報名錯誤。
 
 需求與專案強制基線尚未全部驗收。完整 2FA／OAuth、跨租戶管理、分級日誌、備份還原、通用排程／事件可靠度、正式瀏覽器 AA／RWD、端對端、安全及效能測試仍未完成；詳見 [需求文件](docs/nanhu-community-college-registration/01-requirements.md)、[系統分析](docs/nanhu-community-college-registration/02-system-analysis.md) 與開發／測試計畫。初版課程、報名等暫定選擇不代表業務核定。

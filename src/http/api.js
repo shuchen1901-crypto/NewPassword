@@ -1,5 +1,6 @@
 'use strict';
 
+const { isIP } = require('node:net');
 const { AppError } = require('../core/errors');
 const { secureEqual } = require('../security/crypto');
 const { writeJson } = require('../server');
@@ -99,10 +100,37 @@ function requirePermission(permissionCatalog, principal, permissionId) {
   }
 }
 
-function createRateLimiter({ windowMs = 60_000, max = 10, now = () => Date.now() } = {}) {
+function normalizeIpAddress(value) {
+  if (typeof value !== 'string') return null;
+  let address = value.trim().toLowerCase();
+  if (address.startsWith('::ffff:') && isIP(address.slice(7)) === 4) address = address.slice(7);
+  return isIP(address) ? address : null;
+}
+
+function getClientAddress(request, trustedProxyAddresses) {
+  const socketAddress = normalizeIpAddress(request.socket?.remoteAddress);
+  if (!socketAddress) return request.socket?.remoteAddress || 'unknown';
+  const trustedProxies = new Set(trustedProxyAddresses);
+  if (!trustedProxies.has(socketAddress)) return socketAddress;
+
+  const forwardedHeader = request.headers?.['x-forwarded-for'];
+  if (typeof forwardedHeader !== 'string') return socketAddress;
+  const forwardedAddresses = forwardedHeader.split(',').map(normalizeIpAddress);
+  if (!forwardedAddresses.length || forwardedAddresses.some((address) => !address)) return socketAddress;
+
+  let clientAddress = socketAddress;
+  for (let index = forwardedAddresses.length - 1;
+    index >= 0 && trustedProxies.has(clientAddress);
+    index -= 1) {
+    clientAddress = forwardedAddresses[index];
+  }
+  return clientAddress;
+}
+
+function createRateLimiter({ windowMs = 60_000, max = 10, now = () => Date.now(), trustedProxyAddresses = [] } = {}) {
   const buckets = new Map();
   return (request, route) => {
-    const key = `${route}:${request.socket.remoteAddress || 'unknown'}`;
+    const key = `${route}:${getClientAddress(request, trustedProxyAddresses)}`;
     const current = now();
     let bucket = buckets.get(key);
     if (!bucket || bucket.expiresAt <= current) bucket = { count: 0, expiresAt: current + windowMs };
@@ -126,8 +154,8 @@ function publicPrincipal(principal) {
   };
 }
 
-function createApiHandler({ config, accounts, sessions, permissionCatalog, courses, enrollments, platform }) {
-  const rateLimit = createRateLimiter();
+function createApiHandler({ config, accounts, sessions, permissionCatalog, courses, enrollments, platform, logger }) {
+  const rateLimit = createRateLimiter({ trustedProxyAddresses: config.trustedProxyAddresses || [] });
   return async function handleApi(request, response, { traceId, requestUrl }) {
     if (!requestUrl.pathname.startsWith('/api/')) return false;
     const route = `${request.method} ${requestUrl.pathname}`;
@@ -254,6 +282,18 @@ function createApiHandler({ config, accounts, sessions, permissionCatalog, cours
       return true;
     } catch (error) {
       const publicError = require('../core/errors').toPublicError(error, traceId);
+      const statusCode = Number.isInteger(error.status) ? error.status : 500;
+      const logLevel = statusCode >= 500 ? 'error' : 'warn';
+      if (logger && typeof logger[logLevel] === 'function') {
+        try {
+          await logger[logLevel]({
+            event: 'http.request.failed', traceId, code: publicError.code,
+            method: request.method, statusCode,
+          });
+        } catch {
+          // A logging sink failure must not prevent a safe HTTP error response.
+        }
+      }
       writeJson(response, error.status || 500, { error: publicError });
       return true;
     }

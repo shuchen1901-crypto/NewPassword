@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { isIP } = require('node:net');
 const path = require('node:path');
 
 function parseBoolean(value, fallback, label) {
@@ -25,6 +26,22 @@ function parseOrigin(value, label) {
     throw new TypeError(`${label} must use https outside localhost.`);
   }
   return url.origin;
+}
+
+function normalizeIpAddress(value) {
+  if (typeof value !== 'string') return null;
+  let address = value.trim().toLowerCase();
+  if (address.startsWith('::ffff:') && isIP(address.slice(7)) === 4) address = address.slice(7);
+  return isIP(address) ? address : null;
+}
+
+function parseTrustedProxyAddresses(value = '') {
+  const addresses = value.split(',').map((item) => item.trim()).filter(Boolean);
+  const normalized = addresses.map(normalizeIpAddress);
+  if (normalized.some((address) => !address)) {
+    throw new TypeError('TRUSTED_PROXY_ADDRESSES must contain only valid IP addresses.');
+  }
+  return [...new Set(normalized)];
 }
 
 function loadConfig(env = process.env, options = {}) {
@@ -52,6 +69,7 @@ function loadConfig(env = process.env, options = {}) {
     .filter(Boolean)
     .map((item) => parseOrigin(item, 'CORS_ALLOWED_ORIGINS'));
   const allowedOrigins = [...new Set([appOrigin, ...extraOrigins])];
+  const trustedProxyAddresses = parseTrustedProxyAddresses(env.TRUSTED_PROXY_ADDRESSES || '');
   const maxBodyBytes = Number(env.MAX_BODY_BYTES || 65_536);
   if (!Number.isInteger(maxBodyBytes) || maxBodyBytes < 1_024 || maxBodyBytes > 1_048_576) {
     throw new TypeError('MAX_BODY_BYTES must be between 1024 and 1048576.');
@@ -73,6 +91,7 @@ function loadConfig(env = process.env, options = {}) {
     port,
     appOrigin,
     allowedOrigins,
+    trustedProxyAddresses,
     encryptionKey,
     setupSecret,
     secureCookies,

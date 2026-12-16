@@ -22,6 +22,7 @@
 ## 實作支援文件
 
 - [實作計畫](superpowers/plans/2026-12-16-nanhu-registration.md) — 以本次明確指示為範圍的程式工作分解
+- [合併前審查修正計畫](superpowers/plans/2026-12-16-premerge-review-fixes.md) — 記錄 API 日誌、可信代理限流與報名重試修正及驗證狀態
 - [設計模式決策](design-patterns.md) — 模組解耦、事件匯流與保存策略
 - [模組開發規範](module-guidelines.md) — 模組責任、介面、權限及錯誤契約
 - [異常對應表](exception-matrix.md) — 對外錯誤與內部處理方式

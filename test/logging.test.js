@@ -1,8 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const { createLogger } = require('../src/core/logger');
 const { AppError } = require('../src/core/errors');
 const { createApplication } = require('../src/server');
+const { createSystem } = require('../src/app');
+const { loadConfig } = require('../src/config');
 
 test('runtime logger writes leveled JSON with allow-listed non-sensitive fields', () => {
   const writes = [];
@@ -78,4 +83,43 @@ test('HTTP failures use warning/error levels and log only safe request metadata'
   assert.equal(entries[1].fields.code, 'INTERNAL_ERROR');
   assert.equal(entries[1].fields.statusCode, 500);
   assert.doesNotMatch(JSON.stringify(entries), /private@example\.org|secret-token/);
+});
+
+test('real API authentication failures are logged with safe request metadata', async (t) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'nanhu-api-log-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const entries = [];
+  const logger = {
+    warn: (fields) => entries.push({ level: 'warn', ...fields }),
+    error: (fields) => entries.push({ level: 'error', ...fields }),
+  };
+  const config = loadConfig({
+    HOST: '127.0.0.1',
+    PORT: '3000',
+    APP_ORIGIN: 'http://127.0.0.1',
+    DATA_FILE: path.join(directory, 'state.enc'),
+    DATA_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString('base64'),
+    INITIAL_SETUP_SECRET: 'api-logging-initial-setup-secret-2026',
+    COOKIE_SECURE: 'false',
+  });
+  const system = await createSystem({ config, dependencies: { logger } });
+  await new Promise((resolve) => system.server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve, reject) => system.server.close((error) => error ? reject(error) : resolve())));
+
+  const response = await fetch(`http://127.0.0.1:${system.server.address().port}/api/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: config.appOrigin },
+    body: JSON.stringify({ email: 'private@example.org', password: 'private-password-2026' }),
+  });
+
+  assert.equal(response.status, 401);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].level, 'warn');
+  assert.equal(entries[0].event, 'http.request.failed');
+  assert.equal(entries[0].code, 'AUTH_REQUIRED');
+  assert.equal(entries[0].method, 'POST');
+  assert.equal(entries[0].statusCode, 401);
+  assert.match(entries[0].traceId, /^[0-9a-f-]{36}$/i);
+  assert.equal('email' in entries[0], false);
+  assert.equal('password' in entries[0], false);
 });

@@ -33,3 +33,15 @@ test('configuration parses an explicit trusted CORS allowlist', () => {
     'https://admin.example.org',
   ]);
 });
+
+test('configuration normalizes and validates explicitly trusted proxy IP addresses', () => {
+  const config = loadConfig({
+    ...validEnvironment(),
+    TRUSTED_PROXY_ADDRESSES: '127.0.0.1, ::1',
+  });
+  assert.deepEqual(config.trustedProxyAddresses, ['127.0.0.1', '::1']);
+  assert.throws(() => loadConfig({
+    ...validEnvironment(),
+    TRUSTED_PROXY_ADDRESSES: '127.0.0.1, proxy.example.org',
+  }), /TRUSTED_PROXY_ADDRESSES/i);
+});

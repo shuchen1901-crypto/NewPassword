@@ -16,6 +16,7 @@ const state = {
   courseRequestVersion: 0,
   localeStrings: {},
 };
+const enrollmentAttempts = window.NanhuEnrollmentRetry.createEnrollmentKeyManager();
 
 function t(key) {
   return state.localeStrings[key] || key;
@@ -137,6 +138,7 @@ function clearDataKey() {
 
 function setAccount(user, permissions) {
   disconnectPlatformEvents();
+  if (state.user?.id !== user?.id) enrollmentAttempts.clear();
   state.user = user;
   state.permissions = Array.isArray(permissions) ? permissions : [];
   const isManager = hasPermission('courses:manage');
@@ -641,14 +643,17 @@ function wireEvents() {
   });
   byId('enroll-button').addEventListener('click', async () => {
     if (!state.selectedCourse) return;
+    const courseId = state.selectedCourse.id;
+    const idempotencyKey = enrollmentAttempts.keyFor(courseId);
     const button = byId('enroll-button');
     button.disabled = true;
     try {
       const result = await api('/api/enrollments', {
         method: 'POST',
-        headers: { 'Idempotency-Key': crypto.randomUUID() },
-        body: JSON.stringify({ courseId: state.selectedCourse.id }),
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({ courseId }),
       });
+      enrollmentAttempts.complete(courseId);
       showStatus(t('enrollmentSubmitted'), 'success');
       button.textContent = t('enrollmentPending');
       button.disabled = true;
