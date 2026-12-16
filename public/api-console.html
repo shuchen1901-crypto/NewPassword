@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nanhu API Console</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/api-console.js" defer></script>
+</head>
+<body>
+  <main class="main-content api-console" id="main-content">
+    <p class="eyebrow">Nanhu Community College</p>
+    <h1>API Console</h1>
+    <p>Requests use the current same-origin session. Mutations include the session CSRF token.</p>
+    <p><a href="/">Return to registration system</a> · <a href="/openapi.yaml">OpenAPI 3.1 specification</a></p>
+    <section class="panel-card" aria-labelledby="request-heading">
+      <h2 id="request-heading">Try a request</h2>
+      <form id="request-form" class="stack-form">
+        <label for="request-method">Method</label>
+        <select id="request-method">
+          <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+        </select>
+        <label for="request-path">Path</label>
+        <input id="request-path" value="/api/session" required pattern="/.*">
+        <label for="request-body">JSON body</label>
+        <textarea id="request-body" rows="6">{}</textarea>
+        <button class="primary-button" type="submit">Send request</button>
+      </form>
+      <pre id="response-output" class="api-response" aria-live="polite">Choose an operation or enter a same-origin API path.</pre>
+    </section>
+    <section aria-labelledby="operations-heading">
+      <h2 id="operations-heading">Documented operations</h2>
+      <div id="operation-list" class="api-operation-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

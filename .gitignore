@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+/data/
+/coverage/
+npm-debug.log*
